@@ -105,11 +105,11 @@ const r=await fetch('data.json');
 if(!r.ok)throw new Error('HTTP '+r.status);
 const len=+(r.headers.get('content-length')||0);
 let text;
-const ce=(r.headers.get('content-encoding')||'').toLowerCase();if(r.body&&len&&(ce===''||ce==='identity')){
-const rd=r.body.getReader();let buf=new Uint8Array(len);let pos=0;
-for(;;){const {done,value}=await rd.read();if(done)break;if(pos+value.length>buf.length){const nb=new Uint8Array(Math.max(buf.length*2,pos+value.length));nb.set(buf);buf=nb;}buf.set(value,pos);pos+=value.length;
+if(r.body&&len){
+const rd=r.body.getReader();const buf=new Uint8Array(len);let pos=0;
+for(;;){const {done,value}=await rd.read();if(done)break;buf.set(value,pos);pos+=value.length;
 st.textContent='Загрузка каталога… '+Math.min(100,Math.round(pos/len*100))+'%';}
-text=new TextDecoder('utf-8').decode(buf.subarray(0,pos));
+text=new TextDecoder('utf-8').decode(buf);
 } else { text=await r.text(); }
 st.textContent='Обработка каталога…';
 boot(JSON.parse(text));
