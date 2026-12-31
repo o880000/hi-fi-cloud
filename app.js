@@ -103,12 +103,14 @@ const st=document.getElementById('stats');
 st.textContent='Загрузка каталога…';
 const r=await fetch('data.json');
 if(!r.ok)throw new Error('HTTP '+r.status);
+const enc=r.headers.get('content-encoding');
 const len=+(r.headers.get('content-length')||0);
 let text;
-if(r.body&&len){
-const rd=r.body.getReader();const buf=new Uint8Array(len);let pos=0;
-for(;;){const {done,value}=await rd.read();if(done)break;buf.set(value,pos);pos+=value.length;
-st.textContent='Загрузка каталога… '+Math.min(100,Math.round(pos/len*100))+'%';}
+if(r.body){
+const rd=r.body.getReader();const chunks=[];let tot=0;
+for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);tot+=value.length;
+st.textContent=enc?('Загрузка каталога… '+Math.round(tot/1024)+' КБ'):('Загрузка каталога… '+Math.min(100,Math.round(tot/len*100))+'%');}
+let pos=0;const buf=new Uint8Array(tot);for(const c of chunks){buf.set(c,pos);pos+=c.length}
 text=new TextDecoder('utf-8').decode(buf);
 } else { text=await r.text(); }
 st.textContent='Обработка каталога…';
