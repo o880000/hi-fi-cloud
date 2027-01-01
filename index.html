@@ -205,8 +205,9 @@ document.querySelectorAll('.chip[data-q]').forEach(c=>c.addEventListener('click'
   c.classList.add(c.dataset.q==='hires'?'gold-on':'on');state.q=c.dataset.q;render();
 }));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-window.addEventListener('popstate',function(e){if(e.state&&e.state.al&&!histOpen){openModal(e.state.al,true)}else if(histOpen){histOpen=false;hideModal()}});
-(function(){const m=(location.hash||'').match(/^#album=(a\d+)$/);if(m&&DATA.albums.some(x=>x.id===m[1])){openModal(m[1],true);histOpen=false}})();
+window.addEventListener('popstate',function(e){if(histOpen){histOpen=false;hideModal()}if(e.state&&e.state.al){openModal(e.state.al,true);return}if(e.state&&e.state.guard)return;history.pushState({guard:1},'',location.href)});
+(function(){const m=(location.hash||'').match(/^#album=(a\d+)$/);if(m&&DATA.albums.some(x=>x.id===m[1])){openModal(m[1],true)}})();
+history.pushState({guard:1},'',location.href);
 render();
 </script>
 </body>
