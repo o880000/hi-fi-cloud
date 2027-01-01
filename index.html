@@ -159,7 +159,7 @@ function render(){
 }
 function plural(n,a,b,c){n=Math.abs(n)%100;const n1=n%10;if(n>10&&n<20)return c;if(n1>1&&n1<5)return b;if(n1==1)return a;return c}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
-function openModal(id){
+let histOpen=false;function hideModal(){document.getElementById('ov').classList.remove('show');document.body.style.overflow=''}function openModal(id,fromHistory){
   const a=DATA.albums.find(x=>x.id===id);if(!a)return;
   document.getElementById('mbody').innerHTML=
     '<div class="mhead"><div class="cov2">'+(a.cover?'<img loading="lazy" src="'+a.cover+'">':'<div class="ph" style="height:100%;background:linear-gradient(135deg,hsl('+hue(a.artist)+',45%,32%),hsl('+((hue(a.artist)+60)%360)+',40%,22%))">'+initials(a.artist)+'</div>')+'</div>'+
@@ -177,8 +177,10 @@ function openModal(id){
     '</table></div>';
   document.getElementById('ov').classList.add('show');
   document.body.style.overflow='hidden';
+  if(fromHistory){histOpen=true;return}
+  if(histOpen){history.replaceState({al:id},'','#album='+id)}else{histOpen=true;history.pushState({al:id},'','#album='+id)}
 }
-function closeModal(){document.getElementById('ov').classList.remove('show');document.body.style.overflow=''}
+function closeModal(){hideModal();if(histOpen){histOpen=false;history.back()}else if(location.hash){history.replaceState(null,'',location.pathname+location.search)}}
 function fillGenre(){
   const gs=[...new Set(DATA.albums.map(a=>a.genre||'—'))].sort();
   const fg=document.getElementById('fgenre');
@@ -203,6 +205,8 @@ document.querySelectorAll('.chip[data-q]').forEach(c=>c.addEventListener('click'
   c.classList.add(c.dataset.q==='hires'?'gold-on':'on');state.q=c.dataset.q;render();
 }));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+window.addEventListener('popstate',function(e){if(e.state&&e.state.al&&!histOpen){openModal(e.state.al,true)}else if(histOpen){histOpen=false;hideModal()}});
+(function(){const m=(location.hash||'').match(/^#album=(a\d+)$/);if(m&&DATA.albums.some(x=>x.id===m[1])){openModal(m[1],true);histOpen=false}})();
 render();
 </script>
 </body>
